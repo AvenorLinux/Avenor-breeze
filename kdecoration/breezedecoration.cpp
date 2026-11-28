@@ -797,8 +797,23 @@ void Decoration::updateShadow()
         shadowOpacity = window()->isActive() ? 1.0 : 0.5;
     }
 
-    setShadow(g_sShadow);
-    setShadowOpacity(shadowOpacity);
+    if (!g_sShadow) {
+        setShadow(nullptr);
+        return;
+    }
+
+    auto shadow = std::make_shared<KDecoration3::DecorationShadow>();
+    shadow->setPadding(g_sShadow->padding());
+    shadow->setInnerShadowRect(g_sShadow->innerShadowRect());
+
+    QImage shadowImage = g_sShadow->shadow();
+    QPainter shadowPainter(&shadowImage);
+    shadowPainter.setCompositionMode(QPainter::CompositionMode_DestinationIn);
+    shadowPainter.fillRect(shadowImage.rect(), QColor(0, 0, 0, qRound(shadowOpacity * 255)));
+    shadowPainter.end();
+
+    shadow->setShadow(shadowImage);
+    setShadow(shadow);
 }
 
 //________________________________________________________________
